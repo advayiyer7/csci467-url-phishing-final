@@ -8,7 +8,7 @@ The final study adds character CNN and hybrid CNN/numerical models to the midter
 
 https://github.com/advayiyer7/csci467-url-phishing-final
 
-This private repository contains the report, code, prepared dataset, saved models and experiment records. The report includes this repository link. Course staff must be granted repository access before submission; a private URL alone does not grant access. Collaborators must accept their GitHub invitations before accessing the repository.
+This public repository contains the report, code, prepared dataset, saved models and experiment records. The report includes this repository link. Anyone can view and download the files without signing in. Collaborators must accept their GitHub invitations to receive write access.
 
 ## Install
 
