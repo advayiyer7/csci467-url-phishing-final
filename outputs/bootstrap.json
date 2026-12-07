@@ -1,0 +1,11 @@
+{
+  "model": "hybrid",
+  "reference": "char_tfidf_lr",
+  "replicates": 300,
+  "unit": "domain_group",
+  "difference": 0.00027368359968982237,
+  "percentile_95": [
+    5.4374816977526e-05,
+    0.0005013127692756634
+  ]
+}

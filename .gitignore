@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+report/qa/
+*.aux
+*.log
+*.blg
+*.xdv
+outputs/parity_cpu.npy
+outputs/parity_mps.npy

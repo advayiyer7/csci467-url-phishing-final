@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\caption{Test ranking on HTTPS (37,119 URLs; 10,149 phishing) and HTTPS-root (32,238 URLs; 5,268 phishing). Different class balances limit cross-slice comparisons.}
+\label{tab:slices}
+\begin{tabular}{lrr}
+\toprule
+Model & HTTPS AP & HTTPS-root AP \\
+\midrule
+Numerical LR & 0.95274 & 0.88482 \\
+Random forest & 0.98142 & 0.95067 \\
+Character TF-IDF & 0.99580 & 0.98966 \\
+CNN & 0.99664 & 0.99110 \\
+Hybrid & 0.99653 & 0.99097 \\
+TF-IDF, no scheme & 0.99555 & 0.99008 \\
+CNN, no scheme & 0.99699 & 0.99187 \\
+Hybrid, no scheme & 0.99681 & 0.99142 \\
+\bottomrule
+\end{tabular}
+\end{table}

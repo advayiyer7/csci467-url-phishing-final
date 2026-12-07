@@ -1,0 +1,68 @@
+[
+  {
+    "protocol": "row_random",
+    "model": "lr",
+    "train_n": 140813,
+    "dev_n": 46938,
+    "overlap_groups": 2960,
+    "dev_rows_with_seen_group": 8348,
+    "dev_phishing": 19968,
+    "dev_ap": 0.990289363311954,
+    "seconds": 0.36291616689413786
+  },
+  {
+    "protocol": "row_random",
+    "model": "rf",
+    "train_n": 140813,
+    "dev_n": 46938,
+    "overlap_groups": 2960,
+    "dev_rows_with_seen_group": 8348,
+    "dev_phishing": 19968,
+    "dev_ap": 0.993541685508185,
+    "seconds": 0.7771765000652522
+  },
+  {
+    "protocol": "row_random",
+    "model": "char_tfidf_lr",
+    "train_n": 140813,
+    "dev_n": 46938,
+    "overlap_groups": 2960,
+    "dev_rows_with_seen_group": 8348,
+    "dev_phishing": 19968,
+    "dev_ap": 0.9988437531861238,
+    "seconds": 6.897516000084579
+  },
+  {
+    "protocol": "domain_group",
+    "model": "lr",
+    "train_n": 140814,
+    "dev_n": 46937,
+    "overlap_groups": 0,
+    "dev_rows_with_seen_group": 0,
+    "dev_phishing": 19968,
+    "dev_ap": 0.9918976853120001,
+    "seconds": 0.4133917090948671
+  },
+  {
+    "protocol": "domain_group",
+    "model": "rf",
+    "train_n": 140814,
+    "dev_n": 46937,
+    "overlap_groups": 0,
+    "dev_rows_with_seen_group": 0,
+    "dev_phishing": 19968,
+    "dev_ap": 0.994581728334834,
+    "seconds": 0.7637499580159783
+  },
+  {
+    "protocol": "domain_group",
+    "model": "char_tfidf_lr",
+    "train_n": 140814,
+    "dev_n": 46937,
+    "overlap_groups": 0,
+    "dev_rows_with_seen_group": 0,
+    "dev_phishing": 19968,
+    "dev_ap": 0.9985585264624417,
+    "seconds": 6.4980392078869045
+  }
+]

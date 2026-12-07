@@ -1,0 +1,74 @@
+[
+  {
+    "split": "dev",
+    "slice": "full",
+    "n": 46938,
+    "phishing": 19968
+  },
+  {
+    "split": "dev",
+    "slice": "https",
+    "n": 36080,
+    "phishing": 9110
+  },
+  {
+    "split": "dev",
+    "slice": "https_root",
+    "n": 32243,
+    "phishing": 5273
+  },
+  {
+    "split": "dev",
+    "slice": "long_url",
+    "n": 930,
+    "phishing": 930
+  },
+  {
+    "split": "dev",
+    "slice": "hyphenated_legitimate",
+    "n": 1998,
+    "phishing": 0
+  },
+  {
+    "split": "dev",
+    "slice": "private_suffix",
+    "n": 5765,
+    "phishing": 5741
+  },
+  {
+    "split": "test",
+    "slice": "full",
+    "n": 46938,
+    "phishing": 19968
+  },
+  {
+    "split": "test",
+    "slice": "https",
+    "n": 37119,
+    "phishing": 10149
+  },
+  {
+    "split": "test",
+    "slice": "https_root",
+    "n": 32238,
+    "phishing": 5268
+  },
+  {
+    "split": "test",
+    "slice": "long_url",
+    "n": 933,
+    "phishing": 933
+  },
+  {
+    "split": "test",
+    "slice": "hyphenated_legitimate",
+    "n": 2020,
+    "phishing": 0
+  },
+  {
+    "split": "test",
+    "slice": "private_suffix",
+    "n": 5382,
+    "phishing": 5367
+  }
+]

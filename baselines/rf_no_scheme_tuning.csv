@@ -1,0 +1,7 @@
+model,max_depth,min_samples_leaf,n_estimators,max_features,class_weight,criterion,bootstrap,seed,fit_n_jobs,predict_n_jobs,fit_seconds,dev_average_precision,fit_completed,warnings,total_nodes
+rf_no_scheme,10,5,200,sqrt,None,gini,True,467,-1,1,0.4716119999065995,0.8958777037286503,True,,66650
+rf_no_scheme,10,1,200,sqrt,None,gini,True,467,-1,1,0.4436032909434289,0.8960444964794269,True,,79268
+rf_no_scheme,20,5,200,sqrt,None,gini,True,467,-1,1,0.512905249837786,0.89578624584581,True,,181544
+rf_no_scheme,20,1,200,sqrt,None,gini,True,467,-1,1,0.532373792026192,0.8948476292753162,True,,299376
+rf_no_scheme,None,5,200,sqrt,None,gini,True,467,-1,1,0.5330373339820653,0.895702424155308,True,,183312
+rf_no_scheme,None,1,200,sqrt,None,gini,True,467,-1,1,0.5297795839142054,0.8940843168916609,True,,301084

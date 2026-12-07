@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "full_metric_rows_independently_recomputed": 44,
+  "prediction_files": 24,
+  "scheme_flip_invariance_rows": 187751,
+  "midterm_baseline_metric_parity": true,
+  "source_data_model_hashes_verified": true
+}

@@ -1,0 +1,7 @@
+{
+  "torch": "2.9.1",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "device": "mps",
+  "cpu_threads": 6,
+  "data_sha256": "ecdab3012b958dbaa7de9ce4cdba677d09802ad0c09e6b65e137ea96225f4387"
+}

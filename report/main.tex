@@ -1,0 +1,161 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{booktabs}
+\usepackage{balance}
+\usepackage[hypertexnames=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[accepted]{icml2021}
+\usepackage{amsmath}
+\usepackage{url}
+\urlstyle{same}
+\icmltitlerunning{Beyond Familiar Domains: URL-Only Phishing Detection}
+\hypersetup{pdfsubject={CSCI 467 Fall 2026 Final Report},pdfauthor={Advay Iyer and Rishi Jain}}
+\begin{document}
+\twocolumn[
+\icmltitle{Beyond Familiar Domains: URL-Only Phishing Detection}
+\begin{icmlauthorlist}
+\icmlauthor{Advay Iyer}{}
+\icmlauthor{Rishi Jain}{}
+\end{icmlauthorlist}
+\vskip 0.08in
+\begin{center}\small CSCI 467: Introduction to Machine Learning, Fall 2026\\Final Report \quad Instructor: Robin Jia\end{center}
+\vskip 0.14in
+]
+\begin{abstract}
+We study phishing detection using only URL text, with no website visits or external lookups. We compare rules, numerical logistic regression and random forests, character n-gram logistic regression, a character convolutional neural network (CNN), and a hybrid combining the CNN with numerical URL features. The prepared PhiUSIIL dataset contains 234,689 URLs split so that a domain group appears in only one partition. After development-only model and threshold selection, the hybrid reaches test average precision (AP) of 0.99881 and F1 of 0.99661, making 135 errors versus 179 for the character n-gram baseline. These gains are small compared with the effect of dataset shortcuts: removing HTTP/HTTPS information reduces hybrid test AP to 0.95159. Error analysis finds missed phishing URLs that resemble ordinary homepages and false alarms on unusual legitimate domain names. The models generalize well to held-out domains in this corpus, but the results do not establish reliability on real-world traffic.
+\end{abstract}
+
+\section{Introduction}
+A phishing detector must catch deceptive links without blocking legitimate ones. We chose URL-only detection because it can operate before a user visits a page. The input is a canonical HTTP or HTTPS URL string; the output is a phishing score and a binary decision at a selected threshold. Our system works offline: it does not download webpages, resolve domains, use blacklists, or query reputation services. This keeps the input inexpensive, while leaving some attacks indistinguishable from legitimate sites by their names alone.
+
+We ask two questions. First, can a model recognize phishing when the domains in evaluation were absent from training? Second, do strong scores mainly reflect convenient patterns in the dataset, such as whether a URL uses HTTP? A domain-disjoint split means that all URLs belonging to the same registrable domain group stay together. It prevents direct reuse of that group across training and evaluation, although related sites and collection patterns can still cross the boundary.
+
+At midterm, numerical models and a character n-gram classifier gave strong development results, but removing scheme information caused large drops. For the final study, we implement the proposed character CNN and hybrid model, repeat training with three random seeds, add a scheme-free text baseline, compare random and domain-group splits, and evaluate the reserved test set after freezing all choices. The hybrid has the best development AP; on test, its 135 errors compare with 138 for the CNN, 179 for character TF-IDF, 748 for the random forest, and 1,325 for numerical logistic regression. The main finding is therefore modest improvement from learned character features alongside substantial dependence on dataset-specific cues.
+
+\section{Related Work}
+Earlier malicious-URL research combined lexical and host-based evidence to identify suspicious websites \citep{ma2009}. PhiUSIIL uses URL similarity, security profiles, and incremental learning \citep{phiusiilpaper}; its released data includes webpage attributes as well as URLs \citep{phiusiildata}. Our study deliberately restricts inputs to URL text, so its performance should not be treated as a replication of the original full-feature system.
+
+\citet{expose} learn character embeddings and convolutional filters from short security strings, reducing reliance on manually designed features. URLNet combines character- and word-level CNN representations to handle sequential patterns and uncommon words \citep{urlnet}. These motivate our learned character representation. Our compact network uses only characters, while our hybrid adds simple numerical measurements; it is not a reproduction of either architecture. The character TF-IDF baseline is useful because it also sees short text patterns without learning a neural representation. Random forests \citep{breiman} provide a nonlinear comparison using exactly the same numerical inputs as logistic regression.
+
+For the final report, we also considered recent work on broader evaluation. \citet{ahamed2026} examine robustness, generalization, and explanation stability through multiple evaluation settings. Their host-level separation and transfer analyses reinforce the need to look beyond a single aggregate score. We group by registrable domain, including private suffixes, and inspect scheme-removal and HTTPS slices. However, we do not test adversarial modifications, temporal drift, or another dataset. Published scores from these studies are not directly comparable because inputs, labels, and evaluation conditions differ.
+
+\section{Dataset and Evaluation}
+\paragraph{Data and provenance.}
+UCI PhiUSIIL contains 235,795 original examples: 134,850 legitimate and 100,945 phishing URLs, released under CC BY 4.0 \citep{phiusiildata}. We use the same prepared export as at midterm. Its supplied audit records canonicalization, removal of two conflicting-label rows and 1,104 additional canonical duplicates, and reversal of the original labels so that phishing is 1 and legitimate is 0. This leaves 234,689 rows. These preparation steps are attributed to the handoff audit; the original labels and cleaning program were not supplied, so we cannot independently reconstruct the rowwise cleaning decisions.
+
+\begin{table}[t]
+\centering\small
+\caption{Unchanged domain-disjoint dataset partitions.}
+\label{tab:data}
+\begin{tabular}{lrrrr}\toprule
+Split & URLs & Legitimate & Phishing & Groups\\\midrule
+Train & 140,813 & 80,909 & 59,904 & 118,620\\
+Dev & 46,938 & 26,970 & 19,968 & 39,542\\
+Test & 46,938 & 26,970 & 19,968 & 39,546\\\bottomrule
+\end{tabular}
+\end{table}
+Domain groups use the registrable domain, commonly called eTLD+1, with a bundled public suffix list that includes private suffixes. IP addresses form their own groups. We verify unique canonical URLs and record IDs, the class counts in Table~\ref{tab:data}, and zero group overlap across partitions. Only training data fits model weights, text vocabularies, inverse-document frequencies, and numerical scaling. Development data selects hyperparameters, epochs, and thresholds. Model hashes and thresholds were frozen before test feature extraction and prediction; test results did not trigger retuning.
+
+\paragraph{Metrics and decisions.}
+The main metric is phishing average precision (AP), computed with \texttt{average\_precision\_score}. AP summarizes how well phishing examples rank ahead of legitimate ones across precision--recall tradeoffs. It is not trapezoidal PR-AUC. We also save accuracy, precision, recall, F1, false-positive rate (FPR), and all confusion counts. Accuracy alone is insufficient: always predicting legitimate already achieves 57.46\% test accuracy.
+
+Each learned model has two development-selected thresholds: one maximizing F1, and another maximizing recall while development FPR is at most 1\%. We check all attainable boundaries between tied scores, plus an all-negative decision. Scores at or above the threshold count as phishing; objective ties prefer fewer false positives, then a higher threshold. The full-development thresholds apply unchanged to test and all slices. Development scores reuse selection labels and can be optimistic. In particular, a development FPR constraint is not a guarantee on future data.
+
+\paragraph{Checks beyond the full dataset.}
+Every legitimate development example uses HTTPS and has an empty or root path. We therefore examine HTTPS URLs and the narrower HTTPS-root subset, where both classes share these properties. We also report long URLs (more than 100 characters), hyphenated legitimate hosts, and hosts on private suffixes. Slices change the class balance as well as the available cues; their AP differences cannot be assigned solely to the removal of one signal. Separately retrained scheme-free models provide a more direct check of dependence on HTTP/HTTPS information.
+
+\section{Methods}
+\paragraph{Rules and numerical features.}
+The majority rule always predicts legitimate. The HTTP rule predicts phishing for HTTP and legitimate for HTTPS; both rules have fixed binary scores. Precision is undefined if no positives are predicted. The numerical representation contains 12 measurements: URL, host, path, and query lengths; digit and punctuation ratios; counts of dots, hyphens, subdomains, and percent-encoded sequences; and flags for IP-address hosts and HTTPS. Suffix parsing is offline. Labels, IDs, domain-group identifiers, and split assignments are never classifier inputs.
+
+\paragraph{Classical learned models.}
+Numerical logistic regression (LR) first standardizes the features using training means and standard deviations, then produces a sigmoid score with L2 regularization. We search $C\in\{0.01,0.1,1,10,100\}$; smaller $C$ penalizes large weights more strongly. All fits use \texttt{lbfgs}, tolerance $10^{-8}$, at most 5,000 iterations, and no class weighting. The random forest (RF) averages 200 bootstrap-trained trees using Gini splits and the square-root feature rule. We search maximum depth $\{10,20,\mathrm{None}\}$ and minimum leaf size $\{1,5\}$. LR and RF receive the same numerical information, making their comparison about the learning method rather than additional inputs.
+
+Character TF-IDF extracts overlapping sequences of 3--5 characters, preserving case. Its training vocabulary contains at most 30,000 patterns appearing in at least three training documents. Sublinear term frequency, smoothed inverse-document frequency, and L2 normalization produce a vector for L2 LR, with $C\in\{0.1,1\}$. This richer representation distinguishes URL strings that have similar lengths and punctuation counts.
+
+\paragraph{Character CNN.}
+A training-only character vocabulary maps each URL to integer IDs, with separate padding and unknown-character tokens. We retain the first 256 or 512 characters and pad shorter inputs. Each ID becomes a learned 16-dimensional embedding. Three parallel convolution branches, with widths 3, 5, and 7 and 32 filters each, detect local patterns. ReLU activates each filter response; a masked maximum over valid character positions yields 96 values. A dropout layer with rate 0.2, a 32-unit ReLU layer, and a scalar output produce logit $a$ and phishing score $s=\sigma(a)$.
+
+Unlike fixed n-gram counts, the CNN learns both character embeddings and pattern detectors for the classification objective. Maximum pooling allows a pattern to influence the decision wherever it appears in the retained prefix. It also discards detailed position information, so the network is not a full parser or a model of website intent. The selected CNN has 12,065 trainable parameters per seed.
+
+\paragraph{Hybrid and training.}
+The hybrid concatenates the 96 pooled CNN values with the 12 standardized numerical features before the same prediction head. It has 12,449 parameters per seed. This adds explicit length and structural information that global pooling may not preserve. Both neural models minimize binary cross-entropy using Adam, batches of 512, and learning rates 0.001 or 0.003. We train for at most ten epochs, stop after two epochs without development AP improvement, and restore the best epoch. Length-bucketed batches trim trailing padding for efficiency without changing token order or the selected prefix limit.
+
+Each architecture searches four length/rate combinations with seed 467. Exact AP ties prefer shorter input, then lower learning rate. The chosen setting is repeated with seeds 468 and 469. As specified before evaluation, the final score is the arithmetic mean of the three models' probabilities. The hybrid is selected as the primary neural system by ensemble development AP. This comparison includes an ensemble benefit as well as an architecture change; it is not an equal-compute comparison with one TF-IDF fit.
+
+\paragraph{Scheme removal.}
+We remove the leading scheme from character inputs and recompute numerical measurements without it, dropping the HTTPS flag. The resulting numerical representation has 11 features. LR, RF, and TF-IDF are retrained and retuned on their original grids. The scheme-free neural models are retrained with three seeds using their corresponding full-input model's selected length and learning rate. Thus neural ablations do not receive an independent architecture search. Swapping HTTP and HTTPS on every training/development URL leaves both scheme-free input representations unchanged. This removes direct scheme information, not correlated artifacts such as path or suffix distributions.
+
+\section{Experiments}
+\input{tables/results.tex}
+\input{tables/search.tex}
+\paragraph{Selection and training checks.}
+The retained numerical LR models select $C=100$. RF selects depth 10 and minimum leaf size 5 with all features, and depth 10 and leaf size 1 without scheme. Character TF-IDF selects $C=1$ in both versions: full-input development AP is 0.997899 at $C=0.1$ and 0.998437 at $C=1$; scheme-free AP is 0.936395 and 0.945529, respectively. The full classical search records are included with the code.
+
+Table~\ref{tab:search} reports every neural search configuration. Both architectures select length 512 and learning rate 0.003. Only 53 training and 14 development URLs exceed 512 characters, compared with 386 and 140 exceeding 256. Most URLs therefore use the same content under either setting. The small differences between length settings should not be interpreted as strong evidence that long context drives the improvement.
+
+\input{tables/seeds.tex}
+The selected CNN checkpoints come from epochs 7, 8, and 8; hybrid checkpoints come from epochs 8, 8, and 10. Table~\ref{tab:seeds} shows variation across seeds and the ensemble scores. Some runs reach the ten-epoch budget, so we do not claim fully converged optimization. A separate 128-example training sanity check reaches 100\% accuracy, with loss falling from 0.6900 to 0.00073. Padding-invariance checks exposed a backend issue during implementation; explicit masking and resetting of the padding embedding fixed it before accepted training runs. Saved-model reload checks pass, and all reported metrics come from the corrected implementation.
+
+\paragraph{Held-out performance.}
+Table~\ref{tab:results} compares all models on the same reserved test set. The hybrid reaches AP 0.998809, F1 0.996609, and accuracy 99.712\%. It produces five false positives and 130 false negatives. TF-IDF produces nine false positives and 170 false negatives: the hybrid reduces total errors by 44, or 24.6\%, although the absolute accuracy gain is only 0.094 percentage points. The CNN has slightly higher test AP, 0.998868, but three more false positives at its independently chosen F1 threshold. We retain the development-selected hybrid rather than changing the selected system after seeing test results.
+
+For the preselected hybrid versus TF-IDF, the test AP difference is 0.000274. A paired bootstrap that resamples test domain groups 300 times gives a 95\% percentile interval of $[0.000054,0.000501]$. This provides evidence of a small advantage on this test distribution. It conditions on the fitted models and does not capture training variability, development selection, or transfer to another source. The ensemble-versus-single-model difference also limits attribution to the hybrid architecture alone.
+
+At the low-FPR operating point, the hybrid detects 99.504\% of test phishing URLs with FPR 0.745\%: 99 missed phishing URLs and 201 false alarms. Its F1-selected threshold instead catches 99.349\% with only five false alarms. The preferable threshold therefore depends on the cost of misses versus false alarms. The scheme-free TF-IDF model reaches test FPR 1.053\%, exceeding the development constraint and illustrating why that constraint is empirical rather than guaranteed.
+
+\paragraph{Dependence on dataset cues.}
+Scheme removal reduces test AP from 0.98241 to 0.84138 for numerical LR, 0.99370 to 0.89632 for RF, 0.99853 to 0.94611 for TF-IDF, 0.99887 to 0.95094 for CNN, and 0.99881 to 0.95159 for the hybrid. Character models remain stronger than numerical ones without scheme, but none escapes the large decline. The scheme-free hybrid modestly exceeds scheme-free TF-IDF, supporting the value of learned text patterns under this restriction without establishing robustness to arbitrary changes.
+
+\input{tables/slices.tex}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/root_pr.pdf}
+\caption{Test precision--recall curves on HTTPS-root URLs, zoomed to high recall. The remaining errors become more visible when both classes share scheme and path structure.}
+\label{fig:pr}
+\end{figure}
+On HTTPS-root test URLs, hybrid AP is 0.99097 and TF-IDF AP is 0.98966 (Table~\ref{tab:slices}; Figure~\ref{fig:pr}). Scheme-free CNN AP is 0.99187 on this slice despite its much lower full-test AP. This is not contradictory: the slice removes HTTP examples and changes the phishing fraction from 42.54\% overall to 16.34\%. It also changes which cases are difficult.
+
+The smaller slices require care. All 933 long test URLs are phishing, and both hybrid and TF-IDF detect all of them; AP of 1 on an all-positive slice provides no evidence about false alarms. Among 2,020 hyphenated legitimate test hosts, hybrid has zero false positives and TF-IDF has two. The private-suffix slice contains 5,367 phishing URLs but only 15 legitimate URLs; hybrid misses three phishing cases and TF-IDF misses two, with zero false positives for either. This severe imbalance makes the slice weak evidence about specificity.
+
+\paragraph{Random versus domain-group splitting.}
+We pool only the original training and development rows and make two approximately 75/25 partitions: a stratified row-random split and the first fold of a shuffled four-fold stratified group split, both with seed 467. We refit LR, RF, and TF-IDF with identical fixed settings from the midterm. The random validation set has 46,938 rows, of which 8,348 (17.79\%) share a domain group with training; the group validation set has 46,937 rows and zero group overlap. Both contain 19,968 phishing examples.
+
+\input{tables/split_comparison.tex}
+Table~\ref{tab:split} shows mixed results. Random splitting slightly improves TF-IDF AP but lowers numerical LR and RF AP. Domain overlap exists under the random protocol, but these runs do not show universal score inflation. Different validation examples and group distributions prevent a causal estimate of leakage. This experiment also reuses the original development pool, so it is an exploratory protocol comparison, not a second independent test evaluation.
+
+\paragraph{Efficiency.}
+Median times over five warmed predictions on 46,938 development URLs are 0.00094 seconds for numerical LR, 0.169 for RF, and 0.704 for TF-IDF on CPU. The three-member CNN and hybrid ensembles each take about 0.385 seconds on the Apple GPU through PyTorch MPS. Numerical feature extraction and neural character encoding are excluded; TF-IDF text transformation is included. CPU prediction uses one BLAS thread and RF worker. These are batch measurements with different hardware and preprocessing scopes, not an end-to-end latency comparison or proof that a neural system is faster.
+
+\section{Discussion}
+\paragraph{Manual development error analysis.}
+We inspect a seeded random sample of up to ten false positives and ten false negatives per neural model at its F1 threshold: 76 cases total because the full-input CNN and hybrid each have only eight false positives. The analysis uses URL strings and supplied labels without visiting websites or relabeling cases. Sample observations describe possible failure patterns, not verified causes or estimates of their population frequency. Aggregate counts below are computed separately across all development errors.
+
+Seven of the hybrid's eight false positives end in \texttt{.xyz}, compared with five of eight for the CNN. The sampled legitimate names include \texttt{sleepsoundsapp[.]xyz} and \texttt{symplinetech[.]xyz}; the hybrid also flags the hyphenated name \texttt{stiftung-20-juli-1944[.]de}. These examples suggest reliance on suffix and spelling patterns that can also occur in legitimate names. The strings are written with inactive dots here; their current website status was not checked.
+
+All 125 hybrid false negatives and all 128 CNN false negatives are HTTPS-root development URLs. Several sampled misses contain recognizable brand-like text, including \texttt{apple-us[.]info} and \texttt{steamcomnununity[.]com}. Other missed URLs, such as \texttt{customgoodiebag[.]com}, resemble ordinary homepages. The first group suggests that local text patterns alone do not reliably identify deceptive naming; the second illustrates the limits of inferring intent from a URL. The labels remain those supplied by the dataset.
+
+Removing scheme information shifts the errors sharply: 3,583 of the scheme-free hybrid's 3,673 false negatives use HTTP. The corresponding CNN counts are 3,601 of 3,692. Many sampled misses have short, ordinary-looking hosts. Scheme removal therefore exposes examples for which the full model could use HTTP as a strong shortcut. It also creates more false positives, including legitimate names with hyphens, digits, or uncommon suffixes. These results explain why high full-input scores coexist with substantially weaker scheme-free performance.
+
+Compared with TF-IDF at their respective development F1 thresholds, the hybrid fixes 44 errors and introduces 13; both are wrong on 120 cases. Most remaining problems are therefore shared rather than eliminated by the neural architecture. The CNN's slightly higher test AP and the hybrid's slightly lower error count also show that added numerical information does not produce a clear win on every metric. We expected richer learned features to help, but the strength of the simple character baseline and the larger effect of removing scheme were more striking than the neural gains.
+
+\paragraph{Limitations and concrete improvements.}
+First, the collection should include legitimate HTTP URLs and legitimate URLs with non-root paths, as well as difficult phishing homepages. Rebalancing these patterns and testing on an independently collected, later dataset would make it harder to succeed through scheme/path shortcuts. Second, within the URL-only setting, a model could represent host, path, and query separately and compare host spelling with a curated brand vocabulary. This could address deceptive host names while preserving component boundaries lost by global pooling; it remains a hypothesis requiring development experiments, not a demonstrated improvement.
+
+Our conclusions are limited to one prepared corpus and one held-out partition. Registrable-domain separation does not eliminate common templates, related organizations, or collection-source cues. The raw preparation cannot be fully reconstructed from the handoff, labels were not independently audited, and neither scores nor thresholds are calibrated for live traffic. Three seeds and a ten-epoch budget describe a small search, while MPS computation may not reproduce bit for bit. These limits make external evaluation more valuable than further optimizing already high aggregate scores.
+
+\balance
+\section{Conclusion}
+We completed the character CNN and hybrid systems and evaluated them against all midterm baselines on previously reserved domains. The hybrid lowers test errors from 179 for character TF-IDF to 135, with a small positive AP difference. Character representations also outperform numerical models when scheme information is removed. However, the much larger scheme-removal losses and the concentration of errors among homepage-like URLs show that strong within-corpus performance is not enough to establish general phishing detection. The project demonstrates both the usefulness of learned character features and the importance of checking what a benchmark makes easy.
+
+\paragraph{Reproducibility.}
+The accompanying submission archive includes the prepared data and audit, baseline and neural source code, pinned dependencies, checkpoints, saved scores, all search records, independent metric verification, and commands in \texttt{README.md}. Raw source data is linked in \citet{phiusiildata}. Reproduction starts from the supplied prepared export because its original cleaning program was unavailable. Code, prepared data, and saved results are available at \url{https://github.com/advayiyer7/csci467-url-phishing-final}. The repository is private; course staff require access from the authors.
+
+\clearpage
+\bibliography{references}
+\bibliographystyle{icml2021}
+\section*{AI Assistance Disclosure}
+We used OpenAI's ChatGPT/Codex to help structure, format, and rephrase this report and to guide the coding process. Assistance also included drafting and debugging implementation code, running experiments, checking saved metrics, and drafting interpretations of the results. The numerical results reported here come from the executed experiments and saved outputs, rather than invented examples.
+\end{document}

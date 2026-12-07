@@ -1,0 +1,66 @@
+{
+  "source": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+website",
+  "source_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "raw_rows": 235795,
+  "raw_columns": 56,
+  "raw_legitimate": 134850,
+  "raw_phishing": 100945,
+  "raw_missing_cells": 0,
+  "raw_duplicate_url_strings": 425,
+  "canonical_conflicting_keys": 1,
+  "conflicting_rows_removed": 2,
+  "additional_canonical_duplicate_rows_removed": 1104,
+  "retained_rows": 234689,
+  "retained_domain_groups": 197708,
+  "label_mapping": "y_phishing = 1 - original label; 1 = phishing, 0 = legitimate",
+  "grouping": "eTLD+1 with bundled PSL and private suffixes; IP literals grouped by IP",
+  "seed": 467,
+  "train_dev_test_target": "60/20/20; actual counts determined by groups",
+  "versions": {
+    "python": "3.12.14",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "sklearn": "1.8.0",
+    "tldextract": "5.3.2"
+  },
+  "splits": {
+    "dev": {
+      "rows": 46938,
+      "legitimate": 26970,
+      "phishing": 19968,
+      "domain_groups": 39542,
+      "https_legitimate": 26970,
+      "https_phishing": 9110
+    },
+    "test": {
+      "rows": 46938,
+      "legitimate": 26970,
+      "phishing": 19968,
+      "domain_groups": 39546,
+      "https_legitimate": 26970,
+      "https_phishing": 10149
+    },
+    "train": {
+      "rows": 140813,
+      "legitimate": 80909,
+      "phishing": 59904,
+      "domain_groups": 118620,
+      "https_legitimate": 80909,
+      "https_phishing": 29086
+    }
+  },
+  "raw_scheme_by_label": {
+    "0": {
+      "http": 51749,
+      "https": 49196
+    },
+    "1": {
+      "http": 0,
+      "https": 134850
+    }
+  },
+  "raw_nonempty_path_rate_by_label": {
+    "0": 0.2719896973599485,
+    "1": 0.0
+  }
+}

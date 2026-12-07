@@ -1,0 +1,30 @@
+[
+  {
+    "scheme_removed": false,
+    "length": 256,
+    "train_truncated": 386,
+    "train_n": 140813,
+    "dev_truncated": 140
+  },
+  {
+    "scheme_removed": false,
+    "length": 512,
+    "train_truncated": 53,
+    "train_n": 140813,
+    "dev_truncated": 14
+  },
+  {
+    "scheme_removed": true,
+    "length": 256,
+    "train_truncated": 376,
+    "train_n": 140813,
+    "dev_truncated": 138
+  },
+  {
+    "scheme_removed": true,
+    "length": 512,
+    "train_truncated": 52,
+    "train_n": 140813,
+    "dev_truncated": 14
+  }
+]

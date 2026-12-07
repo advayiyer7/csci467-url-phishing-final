@@ -1,0 +1,72 @@
+[
+  {
+    "model": "lr",
+    "device": "cpu",
+    "median_batch_seconds": 0.000944916857406497,
+    "batch_size": 46938,
+    "scope": "Precomputed numerical features; text transformation included for character LR."
+  },
+  {
+    "model": "rf",
+    "device": "cpu",
+    "median_batch_seconds": 0.16864416701719165,
+    "batch_size": 46938,
+    "scope": "Precomputed numerical features; text transformation included for character LR."
+  },
+  {
+    "model": "lr_no_scheme",
+    "device": "cpu",
+    "median_batch_seconds": 0.0008218751754611731,
+    "batch_size": 46938,
+    "scope": "Precomputed numerical features; text transformation included for character LR."
+  },
+  {
+    "model": "rf_no_scheme",
+    "device": "cpu",
+    "median_batch_seconds": 0.19419287494383752,
+    "batch_size": 46938,
+    "scope": "Precomputed numerical features; text transformation included for character LR."
+  },
+  {
+    "model": "char_tfidf_lr",
+    "device": "cpu",
+    "median_batch_seconds": 0.7043419999536127,
+    "batch_size": 46938,
+    "scope": "Precomputed numerical features; text transformation included for character LR."
+  },
+  {
+    "model": "char_no_scheme",
+    "device": "cpu",
+    "median_batch_seconds": 0.5273392500821501,
+    "batch_size": 46938,
+    "scope": "Precomputed numerical features; text transformation included for character LR."
+  },
+  {
+    "model": "cnn",
+    "device": "mps",
+    "median_batch_seconds": 0.3848074998240918,
+    "batch_size": 46938,
+    "scope": "Three-member ensemble; character encoding and numerical features precomputed."
+  },
+  {
+    "model": "cnn_no_scheme",
+    "device": "mps",
+    "median_batch_seconds": 0.3707754579372704,
+    "batch_size": 46938,
+    "scope": "Three-member ensemble; character encoding and numerical features precomputed."
+  },
+  {
+    "model": "hybrid",
+    "device": "mps",
+    "median_batch_seconds": 0.38517120806500316,
+    "batch_size": 46938,
+    "scope": "Three-member ensemble; character encoding and numerical features precomputed."
+  },
+  {
+    "model": "hybrid_no_scheme",
+    "device": "mps",
+    "median_batch_seconds": 0.3707132500130683,
+    "batch_size": 46938,
+    "scope": "Three-member ensemble; character encoding and numerical features precomputed."
+  }
+]

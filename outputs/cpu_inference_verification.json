@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "n": 100,
+  "split": "dev",
+  "model": "hybrid",
+  "max_cpu_gpu_score_difference": 4.004687070152668e-08
+}

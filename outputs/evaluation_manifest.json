@@ -1,0 +1,18 @@
+{
+  "device": "mps",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "frozen_selection_sha256": "495c74fd024b8cc02304319b83fc59f0d7e96e9ffd560e29ed189e4655faf7e8",
+  "metric_rows": 264,
+  "test_evaluation_completed": true,
+  "source_hashes": {
+    "score_urls.py": "3cc972fa1ae5b0bdf390fbdf1d2b16ec3ac1387490f8346d07a698b896177c19",
+    "verify_results.py": "dcfd3948c842b0b26b29a30bb98dde7a5ff3dc9bdccf4eeee439aaebdb5a1f80",
+    "neural.py": "bdffe57d9babb19dc6abe2793085a72dbf310c7f3f5eb75ff7305328e84fb3ab",
+    "evaluation.py": "780a978a2d50c90293e7ecae053553e672edb2efc462b6fbe6241b3cfe8f1319",
+    "check_parity.py": "1ba56467bf6f87989bf317b8a445abd139abaaa90278ad7f2318950ad16c3bd1",
+    "train_neural.py": "54f566184dde2baaf453be3ee80cfe5c053eddbe7d83da19e16094426dc4f659",
+    "evaluate_final.py": "d1883f836d0b2e6db8aa35e8dfcf92d72e5fa5704b3c3c1efe32a24e8851a10f",
+    "shared_features.py": "358fb27cb9a0d3c804e63280cab36f60dfd0b07834d03ff165b4a5a094787f01",
+    "classical_extensions.py": "608b6418fe35cf66411572fe4dc9d04deff75bbe6f70aafb1358b630982d2656"
+  }
+}

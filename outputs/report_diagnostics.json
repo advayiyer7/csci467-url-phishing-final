@@ -1,0 +1,36 @@
+{
+  "cnn": {
+    "fp": 8,
+    "fn": 128,
+    "fp_xyz": 5,
+    "fn_https_root": 128,
+    "fn_http": 0
+  },
+  "hybrid": {
+    "fp": 8,
+    "fn": 125,
+    "fp_xyz": 7,
+    "fn_https_root": 125,
+    "fn_http": 0
+  },
+  "cnn_no_scheme": {
+    "fp": 609,
+    "fn": 3692,
+    "fp_xyz": 9,
+    "fn_https_root": 91,
+    "fn_http": 3601
+  },
+  "hybrid_no_scheme": {
+    "fp": 532,
+    "fn": 3673,
+    "fp_xyz": 9,
+    "fn_https_root": 90,
+    "fn_http": 3583
+  },
+  "paired_dev": {
+    "hybrid_fixes": 44,
+    "hybrid_introduces": 13,
+    "both_wrong": 120
+  },
+  "sample_n": 76
+}

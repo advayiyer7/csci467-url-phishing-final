@@ -1,0 +1,14 @@
+\begin{table}[t]
+\centering\small
+\caption{Controlled comparison using only the original train+development pool. Settings are held fixed, but validation examples differ between protocols.}
+\label{tab:split}
+\begin{tabular}{lrr}
+\toprule
+Model & Random split AP & Group split AP \\
+\midrule
+Numerical LR & 0.99029 & 0.99190 \\
+Random forest & 0.99354 & 0.99458 \\
+Character TF-IDF & 0.99884 & 0.99856 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,19 @@
+# Final experiment contract
+
+Goal: complete the CSCI467 final study for Advay Iyer and Rishi Jain. Compare classical URL-only classifiers with a character CNN and a hybrid CNN plus numerical features. This is an offline research comparison, not a deployed service.
+
+Data: unchanged canonical prepared export, 234689 rows, original fixed domain-disjoint train/dev/test. Positive label is phishing. Train fits weights, vocabulary and numerical scaling. Development selects every model/configuration/epoch/threshold. No test predictions or errors until choices are frozen. All selected models are then evaluated once; no retuning from test results. Existing midterm models and thresholds are retained.
+
+CNN: train-derived character vocabulary with PAD=0, UNK=1; case preserved; prefix truncation at 256 or 512 characters. Embedding dimension 16; parallel Conv1d filters of width 3,5,7, each 32 channels, ReLU and masked global maximum pooling; dropout 0.2; 32-unit ReLU head and scalar logit. Hybrid concatenates 12 train-standardized shared numerical features before the head. BCEWithLogitsLoss, Adam, learning rates .001 and .003, batch size 512, maximum 10 epochs, patience 2, checkpoint by development AP, seed467. Select length and LR by AP with ties preferring shorter length, then lower LR. Repeat selected configurations at seeds468 and469 (three seeds including467); use their arithmetic mean probabilities as the predeclared final ensemble. Report per-seed variability. Independently train corresponding scheme-free CNN and hybrid at the chosen architecture/LR for three seeds; vocabulary and features recomputed without scheme, 11 numerical features. No test-driven choice between versions.
+
+Hypotheses: character representations distinguish URL strings that share numerical counts; adding numerical context may improve or worsen generalization. Scheme-free versions test dependence on scheme, not robustness to all artifacts. A neural model need not outperform TF-IDF for the study to be informative.
+
+Thresholds: existing evaluator, dev maximum F1 and separately maximum recall at empirical FPR<=1%, full-dev thresholds unchanged on slices/test. Fixed majority/HTTP rules unchanged. Slices: full, HTTPS, HTTPS-root, URL length>100, hyphenated legitimate hosts, hosted private-suffix groups. Timing uses warmed batch predictions; report extraction scope and hardware. Manual error analysis samples dev FP/FN only; test aggregates do not guide modeling.
+
+Additional controlled comparison: using ONLY the original train+dev pool (test excluded), compare 75/25 stratified row-random and 75/25 stratified domain-group splits with the same pool, fixed seed467 and identical LR/RF/TF-IDF settings from the midterm. Report group overlap and AP, avoid attributing all distribution differences causally to leakage.
+
+Verification: tiny-set overfit; padded-token invariance; train-only vocabulary/scaler; input/saved-score alignment; independent threshold/metric recomputation; reload parity; scheme-flip invariance. Save source/data/config hashes, dependencies, learning curves, checkpoints, scores, error samples and commands. MPS may be nondeterministic; seeds and observed spread do not guarantee byte-identical GPU retraining. CPU benchmark can be used if MPS unavailable.
+
+Selection gate: freeze chosen configs and model hashes to outputs/frozen_selection.json before opening the test feature/prediction path. Guard against repeated test evaluation overwriting existing results. Code/data cloud link is required by the course and awaits the user's destination; prepare a complete local submission bundle in the meantime.
+
+Implementation verification: explicitly zero padded embeddings in the forward pass and reset PAD weight after optimizer steps; this makes predictions invariant to batch-dependent padding even on a backend that updates the padding row. Length-bucketed batches trim only trailing padding and reduce compute; token order is unchanged.
