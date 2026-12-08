@@ -4,5 +4,11 @@
   "prediction_files": 24,
   "scheme_flip_invariance_rows": 187751,
   "midterm_baseline_metric_parity": true,
-  "source_data_model_hashes_verified": true
+  "source_data_model_hashes_verified": true,
+  "formatting_only_source_files": [
+    "neural.py",
+    "shared_features.py",
+    "evaluation.py",
+    "evaluate_final.py"
+  ]
 }

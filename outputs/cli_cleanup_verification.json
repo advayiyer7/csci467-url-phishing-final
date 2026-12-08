@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "model": "cnn",
+      "policy": "f1",
+      "rows": 100,
+      "max_score_difference": 3.6321580396125874e-08
+    },
+    {
+      "model": "hybrid",
+      "policy": "fpr_1pct",
+      "rows": 100,
+      "max_score_difference": 8.84756450048041e-09
+    },
+    {
+      "model": "cnn_no_scheme",
+      "policy": "f1",
+      "rows": 100,
+      "max_score_difference": 1.1920928966180355e-07
+    },
+    {
+      "model": "hybrid_no_scheme",
+      "policy": "fpr_1pct",
+      "rows": 100,
+      "max_score_difference": 9.934107469966591e-08
+    }
+  ]
+}

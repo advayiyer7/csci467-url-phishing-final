@@ -1,19 +1,95 @@
-"""Build portable source and full-study archives, excluding local caches/QA."""
+"""Build the report PDF, Overleaf sources and complete reproducibility archive."""
+
+import hashlib
+import json
 from pathlib import Path
-import json,hashlib,shutil,zipfile
-ROOT=Path(__file__).resolve().parent;DEST=ROOT.parent/'CSCI467_Final_Deliverables'
+import shutil
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+DEST = ROOT.parent / "CSCI467_Final_Deliverables"
+REPORT_NAME = "CSCI467_Final_Report_Advay_Iyer_Rishi_Jain"
+CODE_NAME = "CSCI467_Code_Data_Results_Advay_Iyer_Rishi_Jain"
+REPOSITORY_URL = "https://github.com/advayiyer7/csci467-url-phishing-final"
+
+
+def submission_files():
+    excluded = {"__pycache__", ".DS_Store", ".venv", ".git", "qa"}
+    temporary_suffixes = {".pyc", ".aux", ".blg", ".log", ".xdv"}
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file() or set(path.relative_to(ROOT).parts) & excluded:
+            continue
+        if path.suffix in temporary_suffixes:
+            continue
+        if path.name in {
+            "parity_cpu.npy",
+            "parity_mps.npy",
+            "submission_manifest.json",
+        }:
+            continue
+        yield path
+
+
 def main():
- DEST.mkdir(exist_ok=True)
- shutil.copy2(ROOT/'report/main.pdf',DEST/'CSCI467_Final_Report.pdf')
- excluded={'__pycache__','.DS_Store','.venv','.git','qa'}
- files=[p for p in ROOT.rglob('*') if p.is_file() and not (set(p.relative_to(ROOT).parts)&excluded) and p.suffix not in ['.pyc','.aux','.blg','.log','.xdv'] and p.name not in ['parity_cpu.npy','parity_mps.npy','submission_manifest.json']]
- manifest={'files':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)},'report_body_pages':6,'report_total_pages':7,'cloud_link_status':'public GitHub repository','repository_url':'https://github.com/advayiyer7/csci467-url-phishing-final'}
- (ROOT/'submission_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');files.append(ROOT/'submission_manifest.json')
- with zipfile.ZipFile(DEST/'CSCI467_Final_Code_Data_Results.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-  for p in files:z.write(p,Path('phishing_final')/p.relative_to(ROOT))
- with zipfile.ZipFile(DEST/'CSCI467_Final_Overleaf_Source.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
-  for p in (ROOT/'report').rglob('*'):
-   if p.is_file() and not (set(p.relative_to(ROOT/'report').parts)&excluded) and p.suffix in ['.tex','.bib','.bst','.sty','.pdf'] and p.name!='main.pdf':z.write(p,p.relative_to(ROOT/'report'))
- (DEST/'README.txt').write_text('CSCI467 final project — Advay Iyer and Rishi Jain\n\nCSCI467_Final_Report.pdf: six report pages plus references and AI disclosure.\nCSCI467_Final_Overleaf_Source.zip: editable LaTeX; upload to Overleaf and compile main.tex.\nCSCI467_Final_Code_Data_Results.zip: code, prepared data, checkpoints, scores, verification, and commands.\n\nCode/data repository: https://github.com/advayiyer7/csci467-url-phishing-final . The report includes this link. The repository is public and can be accessed without signing in.\n')
- for p in DEST.iterdir():print(p.name,p.stat().st_size)
-if __name__=='__main__':main()
+    DEST.mkdir(exist_ok=True)
+    pdf = DEST / f"{REPORT_NAME}.pdf"
+    shutil.copy2(ROOT / "report/main.pdf", pdf)
+    files = list(submission_files())
+    validation = json.loads((ROOT / "report/validation.json").read_text())
+    manifest = {
+        "files": {
+            str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in files
+        },
+        "report_body_pages": validation["body_pages"],
+        "report_total_pages": validation["total_pages"],
+        "cloud_link_status": "public GitHub repository",
+        "repository_url": REPOSITORY_URL,
+    }
+    manifest_path = ROOT / "submission_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    files.append(manifest_path)
+
+    code_zip = DEST / f"{CODE_NAME}.zip"
+    with zipfile.ZipFile(code_zip, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            archive.write(path, Path("phishing_final") / path.relative_to(ROOT))
+
+    latex_zip = DEST / f"{REPORT_NAME}_LaTeX.zip"
+    with zipfile.ZipFile(latex_zip, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            if not path.is_relative_to(ROOT / "report"):
+                continue
+            if (
+                path.suffix in {".tex", ".bib", ".bst", ".sty", ".pdf"}
+                and path.name != "main.pdf"
+            ):
+                archive.write(path, path.relative_to(ROOT / "report"))
+
+    with zipfile.ZipFile(
+        DEST / "Final_Report_PDF.zip", "w", zipfile.ZIP_DEFLATED
+    ) as archive:
+        archive.write(pdf, pdf.name)
+
+    # Keep earlier download links pointing to the latest version.
+    aliases = {
+        "CSCI467_Final_Report.pdf": pdf,
+        "Final_Report_Download.pdf": pdf,
+        "CSCI467_Final_Overleaf_Source.zip": latex_zip,
+        "CSCI467_Final_Code_Data_Results.zip": code_zip,
+    }
+    for name, source in aliases.items():
+        shutil.copy2(source, DEST / name)
+    (DEST / "README.txt").write_text(
+        "CSCI 467 final project — Advay Iyer and Rishi Jain\n\n"
+        f"{pdf.name}: formatted final report with references and AI disclosure.\n"
+        f"{latex_zip.name}: editable LaTeX; compile main.tex in Overleaf.\n"
+        f"{code_zip.name}: code, data, models, results and reproduction commands.\n\n"
+        f"Public repository: {REPOSITORY_URL}\n"
+    )
+    for path in [pdf, latex_zip, code_zip]:
+        print(path.name, path.stat().st_size)
+
+
+if __name__ == "__main__":
+    main()

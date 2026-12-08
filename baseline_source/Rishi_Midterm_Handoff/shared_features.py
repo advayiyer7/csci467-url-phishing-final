@@ -3,6 +3,7 @@
 Input: pandas Series of canonical_url strings. Output: numerical DataFrame.
 No label, row ID, domain identity, or split metadata is used as a feature.
 """
+
 import ipaddress
 import re
 import string
@@ -11,7 +12,9 @@ from urllib.parse import urlsplit
 import pandas as pd
 import tldextract
 
-_EXTRACT = tldextract.TLDExtract(suffix_list_urls=(), include_psl_private_domains=True, cache_dir=None)
+_EXTRACT = tldextract.TLDExtract(
+    suffix_list_urls=(), include_psl_private_domains=True, cache_dir=None
+)
 
 
 def _one(url, remove_scheme):
